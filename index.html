@@ -84,9 +84,55 @@
             0%   { background-color: rgba(255,255,0,0.4); }
             100% { background-color: transparent; }
         }
+        
+        /* Popup introduttivo */
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .popup-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            width: 80%;
+            max-width: 350px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
     </style>
 </head>
 <body>
+    <div id="introPopup" class="popup">
+        <div class="popup-content">
+            <h2>Il Fattaccio di Saturnia</h2>
+            <p>Kri sta per scivolare nelle acque sulfuree... riuscirà a ritrovare i suoi occhiali?</p>
+            <button id="chiudiIntro">Inizia!</button>
+        </div>
+    </div>
+    
+    <div id="investigazionePopup" class="popup" style="display:none;">
+        <div class="popup-content">
+            <h3>Modalità Investigazione</h3>
+            <p>Kri si guarda intorno... dove saranno finiti i suoi occhiali?</p>
+            <button id="chiudiInvestigazione">Ok!</button>
+        </div>
+    </div>
+    
+    <div id="finalePopup" class="popup" style="display:none;">
+        <div class="popup-content">
+            <h3>🎉 Trovati!</h3>
+            <p>Kri ha ritrovato i suoi occhiali da sole!</p>
+            <button onclick="location.reload()">Ricomincia</button>
+        </div>
+    </div>
+    
     <div id="container">
         <h1>Il fattaccio di Saturnia</h1>
 
@@ -96,6 +142,13 @@
             <button id="startBtn">▶ Avvia</button>
             <button id="stepBtn">⏭ Passo singolo</button>
             <button id="resetBtn" class="secondary">🔄 Reset</button>
+        </div>
+        
+        <div id="controlliMovimento" style="display:none; margin-top:20px; text-align:center;">
+            <button onclick="muoviKri('su')">⬆️</button><br>
+            <button onclick="muoviKri('sinistra')">⬅️</button>
+            <button onclick="muoviKri('destra')">➡️</button><br>
+            <button onclick="muoviKri('giu')">⬇️</button>
         </div>
 
         <div id="status"></div>
@@ -134,6 +187,7 @@
         ];
 
         const ACQUA = "🌊";
+        MAPPA_ORIGINALE[15][13] = "🕶️";
 
         let mappa = [];
         let kriRiga = 0;
@@ -148,6 +202,11 @@
         const stepBtn = document.getElementById("stepBtn");
         const resetBtn = document.getElementById("resetBtn");
         const audio = document.getElementById("audio");
+        
+        // Gestione popup introduttivo
+        document.getElementById("chiudiIntro").addEventListener("click", () => {
+            document.getElementById("introPopup").style.display = "none";
+        });
 
         function copiaMappa() {
             return MAPPA_ORIGINALE.map(riga => [...riga]);
@@ -180,9 +239,16 @@
         }
 
         function passoKri() {
+
             if (kriRiga === 10) {
-                statusDiv.textContent = "Kri è stordita 😵‍💫 e non può andare oltre.";
-                return false;
+                // Kri entra in modalità investigazione
+                mappa[kriRiga][kriColonna] = "🤔";
+                renderMappa(true);
+
+                // Avvia la fase investigativa
+                avviaModalitaInvestigazione();
+
+                return false; // interrompe la scivolata automatica
             }
 
             const maxRighe = mappa.length;
@@ -190,7 +256,7 @@
 
             let nuovaRiga = kriRiga;
             let nuovaColonna = kriColonna;
-
+    
             if (kriRiga + 1 < maxRighe && mappa[kriRiga + 1][kriColonna] === ACQUA) {
                 nuovaRiga = kriRiga + 1;
             }
@@ -264,6 +330,64 @@
             mappa[kriRiga][kriColonna] = emojiKri(kriRiga);
             renderMappa();
             statusDiv.textContent = "Pronta a scivolare!";
+        }
+        
+        function avviaModalitaInvestigazione() {
+            // Mostra il popup stile Game Boy
+            const popup = document.getElementById("investigazionePopup");
+            if (popup) {
+                popup.style.display = "flex";
+            }
+            
+            // Chiude il popup investigazione e mostra i controlli di movimento
+            document.getElementById("chiudiInvestigazione").addEventListener("click", () => {
+                document.getElementById("investigazionePopup").style.display = "none";
+                mostraControlliMovimento();
+            });
+
+            // Disattiva i pulsanti della scivolata
+            startBtn.disabled = true;
+            stepBtn.disabled = true;
+        }
+        
+        function mostraControlliMovimento() {
+            document.getElementById("controlliMovimento").style.display = "block";
+        }
+        
+        function muoviKri(direzione) {
+            let nuovaRiga = kriRiga;
+            let nuovaColonna = kriColonna;
+
+            if (direzione === "su") nuovaRiga--;
+            if (direzione === "giu") nuovaRiga++;
+            if (direzione === "sinistra") nuovaColonna--;
+            if (direzione === "destra") nuovaColonna++;
+
+            // Controllo limiti mappa
+            if (nuovaRiga < 0 || nuovaRiga >= mappa.length) return;
+            if (nuovaColonna < 0 || nuovaColonna >= mappa[0].length) return;
+
+            // Controllo se trova gli occhiali
+            if (mappa[nuovaRiga][nuovaColonna] === "🕶️") {
+                kriRiga = nuovaRiga;
+                kriColonna = nuovaColonna;
+                mappa[kriRiga][kriColonna] = "🤔";
+                renderMappa(true);
+                mostraPopupFinale();
+                return;
+            }
+
+            // Aggiorna posizione
+            mappa[kriRiga][kriColonna] = ACQUA;
+            kriRiga = nuovaRiga;
+            kriColonna = nuovaColonna;
+            mappa[kriRiga][kriColonna] = "🤔";
+
+            renderMappa(true);
+        }
+        
+        function mostraPopupFinale() {
+            document.getElementById("finalePopup").style.display = "flex";
         }
 
         startBtn.addEventListener("click", () => {
