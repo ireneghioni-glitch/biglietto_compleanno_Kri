@@ -112,7 +112,7 @@
     <div id="introPopup" class="popup">
         <div class="popup-content">
             <h2>Il Fattaccio di Saturnia</h2>
-            <p>Kri sta per scivolare nelle acque sulfuree... riuscirà a ritrovare i suoi occhiali?</p>
+            <p>Rivivi l'episodio più iconico ed esilarante che le buddhane non mancheranno mai di ricordare con giubilio e vesti i panni della Kri che cerca i suoi occhiali da sole dispersi nelle acque calde e sulfuree delle terme naturali di Saturnia!</p>
             <button id="chiudiIntro">Inizia!</button>
         </div>
     </div>
@@ -120,15 +120,15 @@
     <div id="investigazionePopup" class="popup" style="display:none;">
         <div class="popup-content">
             <h3>Modalità Investigazione</h3>
-            <p>Kri si guarda intorno... dove saranno finiti i suoi occhiali?</p>
-            <button id="chiudiInvestigazione">Ok!</button>
+            <p>Tra le risate fragorose delle altre buddhane, Kri si riacchiappa ma...ha perso i suoi occhiali da sole! Dove saranno finiti?</p>
+            <button id="chiudiInvestigazione">Eh boh, cerchiamoli</button>
         </div>
     </div>
     
     <div id="finalePopup" class="popup" style="display:none;">
         <div class="popup-content">
             <h3>🎉 Trovati!</h3>
-            <p>Kri ha ritrovato i suoi occhiali da sole!</p>
+            <p>Kri ha ritrovato i suoi occhiali da sole! Purtroppo non è andata così anche nella realtà, ma almeno in quell'occasione non ha perso pure il suo cappello e ora riceverà il suo regalo di compleanno 😉 Buon +31 Kri!</p>
             <button onclick="location.reload()">Ricomincia</button>
         </div>
     </div>
@@ -187,7 +187,7 @@
         ];
 
         const ACQUA = "🌊";
-        MAPPA_ORIGINALE[15][13] = "🕶️";
+        const OCCHIALI_POS = { r: 15, c: 13 };
 
         let mappa = [];
         let kriRiga = 0;
@@ -368,7 +368,7 @@
             if (nuovaColonna < 0 || nuovaColonna >= mappa[0].length) return;
 
             // Controllo se trova gli occhiali
-            if (mappa[nuovaRiga][nuovaColonna] === "🕶️") {
+            if (nuovaRiga === OCCHIALI_POS.r && nuovaColonna === OCCHIALI_POS.c) {
                 kriRiga = nuovaRiga;
                 kriColonna = nuovaColonna;
                 mappa[kriRiga][kriColonna] = "🤔";
